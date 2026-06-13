@@ -2,6 +2,7 @@
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.OpenWaTrigger = void 0;
 const n8n_workflow_1 = require("n8n-workflow");
+const sessionOptions_1 = require("../../shared/sessionOptions");
 function sanitizePathParam(value, paramName) {
     const trimmed = value.trim();
     if (!trimmed) {
@@ -43,12 +44,15 @@ class OpenWaTrigger {
             ],
             properties: [
                 {
-                    displayName: 'Session ID',
+                    displayName: 'Session',
                     name: 'sessionId',
-                    type: 'string',
-                    default: 'default',
+                    type: 'options',
+                    typeOptions: {
+                        loadOptionsMethod: 'getSessions',
+                    },
+                    default: '',
                     required: true,
-                    description: 'The ID of the session to receive events from',
+                    description: 'Select the session to receive events from. The list is loaded from your OpenWA server (configure the credential first).',
                 },
                 {
                     displayName: 'Events',
@@ -96,6 +100,13 @@ class OpenWaTrigger {
                     description: 'Optional shared secret to verify incoming webhooks. If set, requests must include a matching X-Webhook-Secret header.',
                 },
             ],
+        };
+        this.methods = {
+            loadOptions: {
+                async getSessions() {
+                    return sessionOptions_1.getSessions.call(this);
+                },
+            },
         };
         this.webhookMethods = {
             default: {

@@ -1,12 +1,15 @@
 import type {
   IHookFunctions,
   IWebhookFunctions,
+  ILoadOptionsFunctions,
+  INodePropertyOptions,
   INodeType,
   INodeTypeDescription,
   IWebhookResponseData,
   JsonObject,
 } from 'n8n-workflow';
 import { NodeApiError } from 'n8n-workflow';
+import { getSessions } from '../../shared/sessionOptions';
 
 function sanitizePathParam(value: string, paramName: string): string {
   const trimmed = value.trim();
@@ -49,12 +52,16 @@ export class OpenWaTrigger implements INodeType {
     ],
     properties: [
       {
-        displayName: 'Session ID',
+        displayName: 'Session',
         name: 'sessionId',
-        type: 'string',
-        default: 'default',
+        type: 'options',
+        typeOptions: {
+          loadOptionsMethod: 'getSessions',
+        },
+        default: '',
         required: true,
-        description: 'The ID of the session to receive events from',
+        description:
+          'Select the session to receive events from. The list is loaded from your OpenWA server (configure the credential first).',
       },
       {
         displayName: 'Events',
@@ -103,6 +110,14 @@ export class OpenWaTrigger implements INodeType {
           'Optional shared secret to verify incoming webhooks. If set, requests must include a matching X-Webhook-Secret header.',
       },
     ],
+  };
+
+  methods = {
+    loadOptions: {
+      async getSessions(this: ILoadOptionsFunctions): Promise<INodePropertyOptions[]> {
+        return getSessions.call(this);
+      },
+    },
   };
 
   webhookMethods = {

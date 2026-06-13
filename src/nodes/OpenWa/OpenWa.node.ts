@@ -1,6 +1,8 @@
 import type {
   IExecuteFunctions,
+  ILoadOptionsFunctions,
   INodeExecutionData,
+  INodePropertyOptions,
   INodeType,
   INodeTypeDescription,
   IHttpRequestMethods,
@@ -8,6 +10,7 @@ import type {
   JsonObject,
 } from 'n8n-workflow';
 import { NodeApiError, NodeOperationError } from 'n8n-workflow';
+import { getSessions } from '../../shared/sessionOptions';
 
 function sanitizePathParam(value: string, paramName: string): string {
   const trimmed = value.trim();
@@ -72,10 +75,13 @@ export class OpenWa implements INodeType {
         default: 'getStatus',
       },
       {
-        displayName: 'Session ID',
+        displayName: 'Session',
         name: 'sessionId',
-        type: 'string',
-        default: 'default',
+        type: 'options',
+        typeOptions: {
+          loadOptionsMethod: 'getSessions',
+        },
+        default: '',
         required: true,
         displayOptions: {
           show: { resource: ['session'], operation: ['getStatus'] },
@@ -101,10 +107,13 @@ export class OpenWa implements INodeType {
         default: 'sendText',
       },
       {
-        displayName: 'Session ID',
+        displayName: 'Session',
         name: 'sessionId',
-        type: 'string',
-        default: 'default',
+        type: 'options',
+        typeOptions: {
+          loadOptionsMethod: 'getSessions',
+        },
+        default: '',
         required: true,
         displayOptions: {
           show: { resource: ['message'] },
@@ -304,10 +313,13 @@ export class OpenWa implements INodeType {
         default: 'checkExists',
       },
       {
-        displayName: 'Session ID',
+        displayName: 'Session',
         name: 'sessionId',
-        type: 'string',
-        default: 'default',
+        type: 'options',
+        typeOptions: {
+          loadOptionsMethod: 'getSessions',
+        },
+        default: '',
         required: true,
         displayOptions: {
           show: { resource: ['contact'] },
@@ -355,10 +367,13 @@ export class OpenWa implements INodeType {
         default: 'create',
       },
       {
-        displayName: 'Session ID',
+        displayName: 'Session',
         name: 'sessionId',
-        type: 'string',
-        default: 'default',
+        type: 'options',
+        typeOptions: {
+          loadOptionsMethod: 'getSessions',
+        },
+        default: '',
         required: true,
         displayOptions: {
           show: { resource: ['webhook'] },
@@ -405,6 +420,14 @@ export class OpenWa implements INodeType {
         description: 'The ID of the webhook to delete',
       },
     ],
+  };
+
+  methods = {
+    loadOptions: {
+      async getSessions(this: ILoadOptionsFunctions): Promise<INodePropertyOptions[]> {
+        return getSessions.call(this);
+      },
+    },
   };
 
   async execute(this: IExecuteFunctions): Promise<INodeExecutionData[][]> {

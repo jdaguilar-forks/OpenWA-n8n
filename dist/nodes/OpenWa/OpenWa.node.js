@@ -2,6 +2,7 @@
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.OpenWa = void 0;
 const n8n_workflow_1 = require("n8n-workflow");
+const sessionOptions_1 = require("../../shared/sessionOptions");
 function sanitizePathParam(value, paramName) {
     const trimmed = value.trim();
     if (!trimmed) {
@@ -64,10 +65,13 @@ class OpenWa {
                     default: 'getStatus',
                 },
                 {
-                    displayName: 'Session ID',
+                    displayName: 'Session',
                     name: 'sessionId',
-                    type: 'string',
-                    default: 'default',
+                    type: 'options',
+                    typeOptions: {
+                        loadOptionsMethod: 'getSessions',
+                    },
+                    default: '',
                     required: true,
                     displayOptions: {
                         show: { resource: ['session'], operation: ['getStatus'] },
@@ -92,10 +96,13 @@ class OpenWa {
                     default: 'sendText',
                 },
                 {
-                    displayName: 'Session ID',
+                    displayName: 'Session',
                     name: 'sessionId',
-                    type: 'string',
-                    default: 'default',
+                    type: 'options',
+                    typeOptions: {
+                        loadOptionsMethod: 'getSessions',
+                    },
+                    default: '',
                     required: true,
                     displayOptions: {
                         show: { resource: ['message'] },
@@ -294,10 +301,13 @@ class OpenWa {
                     default: 'checkExists',
                 },
                 {
-                    displayName: 'Session ID',
+                    displayName: 'Session',
                     name: 'sessionId',
-                    type: 'string',
-                    default: 'default',
+                    type: 'options',
+                    typeOptions: {
+                        loadOptionsMethod: 'getSessions',
+                    },
+                    default: '',
                     required: true,
                     displayOptions: {
                         show: { resource: ['contact'] },
@@ -344,10 +354,13 @@ class OpenWa {
                     default: 'create',
                 },
                 {
-                    displayName: 'Session ID',
+                    displayName: 'Session',
                     name: 'sessionId',
-                    type: 'string',
-                    default: 'default',
+                    type: 'options',
+                    typeOptions: {
+                        loadOptionsMethod: 'getSessions',
+                    },
+                    default: '',
                     required: true,
                     displayOptions: {
                         show: { resource: ['webhook'] },
@@ -394,6 +407,13 @@ class OpenWa {
                     description: 'The ID of the webhook to delete',
                 },
             ],
+        };
+        this.methods = {
+            loadOptions: {
+                async getSessions() {
+                    return sessionOptions_1.getSessions.call(this);
+                },
+            },
         };
     }
     async execute() {
